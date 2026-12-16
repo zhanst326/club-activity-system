@@ -1,39 +1,33 @@
+HELP.md
+target/
+.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
 
-# Java / Maven
-**/target/
-*.class
+### STS ###
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
 
-# Node.js / Vue
-**/node_modules/
-**/dist/
-**/coverage/
-
-# IDE
-**/.idea/
-**/.vscode/
+### IntelliJ IDEA ###
+.idea
+*.iws
 *.iml
+*.ipr
 
-# Environment variables and secrets
-.env
-.env.*
-!.env.example
-application-local.yml
-application-local.yaml
-application-local.properties
-application-secret.yml
-application-secret.yaml
-application-secret.properties
-mysql-reset.sql
-*.pem
-*.key
+### NetBeans ###
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+build/
+!**/src/main/**/build/
+!**/src/test/**/build/
 
-# Logs
-*.log
-**/logs/
-
-# Temporary files
-*.tmp
-*.bak
-*.bak-*
-.DS_Store
-Thumbs.db
+### VS Code ###
+.vscode/
