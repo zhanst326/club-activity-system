@@ -68,6 +68,12 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/clubs", "/api/clubs/{id}/annual-reviews").hasRole("LEADER")
                         .requestMatchers(HttpMethod.PATCH, "/api/clubs/{id}").hasRole("LEADER")
                         .requestMatchers(HttpMethod.POST, "/api/club-reviews/{id}/decision", "/api/annual-reviews/{id}/decision").hasRole("ADMIN")
+                        // MOD-05
+                        .requestMatchers(HttpMethod.GET, "/api/venues", "/api/venues/{id}/availability").hasAnyRole("LEADER", "ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/api/venues").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.PATCH, "/api/venues/{id}").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/api/bookings/mine", "/api/activities/drafts").hasRole("LEADER")
+                        .requestMatchers(HttpMethod.POST, "/api/bookings").hasRole("LEADER")
                         // New business routes must be explicitly authorized in S5–S10.
                         .anyRequest().denyAll())
                 .logout(l -> l.logoutUrl("/api/session/logout")

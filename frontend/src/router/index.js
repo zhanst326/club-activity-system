@@ -4,6 +4,7 @@ import { homeForRole, canAccessRole } from './roleRoutes'
 import LoginView from '@/views/LoginView.vue'
 import WorkbenchView from '@/views/WorkbenchView.vue'
 import ClubView from '@/views/ClubView.vue'
+import VenueView from '@/views/VenueView.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -14,6 +15,7 @@ const router = createRouter({
     { path: '/leader', name: 'leader', component: WorkbenchView, meta: { role: 'LEADER' } },
     { path: '/admin', name: 'admin', component: WorkbenchView, meta: { role: 'ADMIN' } },
     { path: '/clubs', name: 'clubs', component: ClubView, meta: { requiresAuth: true } },
+    { path: '/venues', name: 'venues', component: VenueView, meta: { requiresAuth: true, roles: ['LEADER', 'ADMIN'] } },
     { path: '/:pathMatch(.*)*', redirect: '/login' },
   ],
 })
@@ -29,6 +31,7 @@ router.beforeEach(async (to) => {
     }
   }
   if (to.meta.requiresAuth && !auth.actor) return '/login'
+  if (to.meta.roles && !to.meta.roles.includes(auth.actor?.role)) return auth.actor ? homeForRole(auth.actor.role) : '/login'
   if (to.meta.role) {
     if (!auth.actor) return '/login'
     if (!canAccessRole(auth.actor.role, to.meta.role)) return homeForRole(auth.actor.role)

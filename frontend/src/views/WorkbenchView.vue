@@ -44,6 +44,7 @@ async function signOut() {
           <el-tag type="info" size="small">{{ item[0] }}</el-tag>
           <h3>{{ item[1] }}</h3>
           <el-button v-if="item[0].includes('P-05')" type="primary" @click="router.push('/clubs')">进入社团管理</el-button>
+          <el-button v-else-if="item[0].includes('P-08')" type="primary" @click="router.push('/venues')">进入场地管理</el-button>
           <span v-else class="muted">待开发</span>
         </el-card>
       </div>
