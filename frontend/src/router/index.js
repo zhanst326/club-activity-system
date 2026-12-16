@@ -7,6 +7,7 @@ import ClubView from '@/views/ClubView.vue'
 import VenueView from '@/views/VenueView.vue'
 import ActivityView from '@/views/ActivityView.vue'
 import MessageView from '@/views/MessageView.vue'
+import ParticipationView from '@/views/ParticipationView.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -23,6 +24,11 @@ const router = createRouter({
     { path: '/manage-activities', name: 'manage-activities', component: ActivityView, meta: { requiresAuth: true, roles: ['LEADER'], activityMode: 'mine' } },
     { path: '/activity-approvals', name: 'activity-approvals', component: ActivityView, meta: { requiresAuth: true, roles: ['ADMIN'], activityMode: 'admin' } },
     { path: '/messages', name: 'messages', component: MessageView, meta: { requiresAuth: true } },
+    { path: '/participation/:id', component: ParticipationView, meta: { requiresAuth: true, roles: ['STUDENT'], participationMode: 'student' } },
+    { path: '/my-registrations', component: ParticipationView, meta: { requiresAuth: true, roles: ['STUDENT'], participationMode: 'mine' } },
+    { path: '/manage-participation/:id', component: ParticipationView, meta: { requiresAuth: true, roles: ['LEADER'], participationMode: 'leader' } },
+    { path: '/my-quotas', component: ParticipationView, meta: { requiresAuth: true, roles: ['LEADER'], participationMode: 'quota' } },
+    { path: '/quota-approvals', component: ParticipationView, meta: { requiresAuth: true, roles: ['ADMIN'], participationMode: 'admin' } },
     { path: '/:pathMatch(.*)*', redirect: '/login' },
   ],
 })

@@ -82,6 +82,13 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/activities/{id}/decision").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.GET, "/api/activities", "/api/activities/{id}", "/api/activities/{id}/share-link", "/api/messages").authenticated()
                         .requestMatchers(HttpMethod.PATCH, "/api/messages/{id}/read").authenticated()
+                        // MOD-04: student registration/check-in, leader roster/closure, administrator quota approval.
+                        .requestMatchers(HttpMethod.GET, "/api/activities/{id}/participation", "/api/registrations/mine").hasRole("STUDENT")
+                        .requestMatchers(HttpMethod.POST, "/api/activities/{id}/registrations", "/api/registrations/{id}/cancel", "/api/activities/{id}/checkins").hasRole("STUDENT")
+                        .requestMatchers(HttpMethod.GET, "/api/activities/{id}/registrations", "/api/activities/{id}/registrations/export", "/api/activities/{id}/checkin-summary", "/api/quota-requests/mine").hasRole("LEADER")
+                        .requestMatchers(HttpMethod.POST, "/api/activities/{id}/quota-requests", "/api/activities/{id}/close").hasRole("LEADER")
+                        .requestMatchers(HttpMethod.GET, "/api/quota-requests").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/api/quota-requests/{id}/decision").hasRole("ADMIN")
                         // New business routes must be explicitly authorized.
                         .anyRequest().denyAll())
                 .logout(l -> l.logoutUrl("/api/session/logout")
