@@ -1,0 +1,80 @@
+package com.campus.club.config;
+
+import com.campus.club.auth.repository.UserRepository;
+import com.campus.club.common.constant.ErrorCode;
+import com.campus.club.security.SecurityJson;
+import com.campus.club.security.SessionActorFilter;
+import jakarta.servlet.DispatcherType;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
+import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
+import org.springframework.security.web.context.SecurityContextHolderFilter;
+import org.springframework.security.web.context.SecurityContextRepository;
+import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
+import org.springframework.security.web.csrf.CsrfTokenRepository;
+
+@Configuration
+public class SecurityConfig {
+    @Bean
+    public PasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder(12);
+    }
+
+    @Bean
+    public SecurityContextRepository securityContextRepository() {
+        return new HttpSessionSecurityContextRepository();
+    }
+
+    @Bean
+    public CsrfTokenRepository csrfTokenRepository() {
+        CookieCsrfTokenRepository repository = new CookieCsrfTokenRepository();
+        repository.setCookieCustomizer(cookie -> cookie.httpOnly(true).sameSite("Lax"));
+        return repository;
+    }
+
+    @Bean
+    public SecurityFilterChain securityFilterChain(HttpSecurity http,
+                                                   SecurityContextRepository contexts,
+                                                   CsrfTokenRepository csrfTokens,
+                                                   UserRepository users) throws Exception {
+        http
+                .securityContext(c -> c.securityContextRepository(contexts).requireExplicitSave(true))
+                .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED))
+                .requestCache(AbstractHttpConfigurer::disable)
+                .formLogin(AbstractHttpConfigurer::disable)
+                .httpBasic(AbstractHttpConfigurer::disable)
+                .csrf(c -> c.csrfTokenRepository(csrfTokens))
+                .addFilterAfter(new SessionActorFilter(users), SecurityContextHolderFilter.class)
+                .exceptionHandling(e -> e
+                        .authenticationEntryPoint((req, res, ex) -> SecurityJson.write(res, 401, ErrorCode.E03))
+                        .accessDeniedHandler((req, res, ex) -> SecurityJson.write(res, 403, ErrorCode.E03)))
+                .authorizeHttpRequests(a -> a
+                        .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/session/csrf").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/session").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/session", "/api/health").authenticated()
+                        .requestMatchers(HttpMethod.GET, "/api/health/database").hasRole("ADMIN")
+                        // MOD-02: exact routes; specific paths before public club detail.
+                        .requestMatchers(HttpMethod.GET, "/api/clubs/mine", "/api/club-reviews/mine").hasRole("LEADER")
+                        .requestMatchers(HttpMethod.GET, "/api/club-reviews").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/api/clubs", "/api/clubs/{id}", "/api/clubs/school-year").authenticated()
+                        .requestMatchers(HttpMethod.POST, "/api/clubs", "/api/clubs/{id}/annual-reviews").hasRole("LEADER")
+                        .requestMatchers(HttpMethod.PATCH, "/api/clubs/{id}").hasRole("LEADER")
+                        .requestMatchers(HttpMethod.POST, "/api/club-reviews/{id}/decision", "/api/annual-reviews/{id}/decision").hasRole("ADMIN")
+                        // New business routes must be explicitly authorized in S5–S10.
+                        .anyRequest().denyAll())
+                .logout(l -> l.logoutUrl("/api/session/logout")
+                        .invalidateHttpSession(true)
+                        .clearAuthentication(true)
+                        .deleteCookies("JSESSIONID")
+                        .logoutSuccessHandler((req, res, auth) -> SecurityJson.write(res, 200, ErrorCode.OK)));
+        return http.build();
+    }
+}
