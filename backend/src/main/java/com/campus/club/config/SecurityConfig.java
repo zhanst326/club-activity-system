@@ -74,7 +74,15 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.PATCH, "/api/venues/{id}").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.GET, "/api/bookings/mine", "/api/activities/drafts").hasRole("LEADER")
                         .requestMatchers(HttpMethod.POST, "/api/bookings").hasRole("LEADER")
-                        // New business routes must be explicitly authorized in S5–S10.
+                        // MOD-03 (specific routes before activity detail).
+                        .requestMatchers(HttpMethod.GET, "/api/activities/mine", "/api/activities/{id}/check-code").hasRole("LEADER")
+                        .requestMatchers(HttpMethod.GET, "/api/activities/admin").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.PATCH, "/api/activities/{id}/draft").hasRole("LEADER")
+                        .requestMatchers(HttpMethod.POST, "/api/activities/{id}/submit", "/api/activities/{id}/cancel").hasRole("LEADER")
+                        .requestMatchers(HttpMethod.POST, "/api/activities/{id}/decision").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/api/activities", "/api/activities/{id}", "/api/activities/{id}/share-link", "/api/messages").authenticated()
+                        .requestMatchers(HttpMethod.PATCH, "/api/messages/{id}/read").authenticated()
+                        // New business routes must be explicitly authorized.
                         .anyRequest().denyAll())
                 .logout(l -> l.logoutUrl("/api/session/logout")
                         .invalidateHttpSession(true)

@@ -8,9 +8,9 @@ const auth = useAuthStore()
 const router = useRouter()
 const loading = ref(false)
 const sections = {
-  STUDENT: { title: '学生工作台', items: [['P-02 / P-03', '活动浏览与参与'], ['P-04', '个人中心与积分'], ['P-05', '社团展示'], ['P-09 / P-11', '活动评价与消息']] },
-  LEADER: { title: '社团负责人工作台', items: [['P-05', '社团资料与年审'], ['P-06', '活动管理与报名签到'], ['P-08', '场地预约'], ['P-09 / P-10 / P-11', '反馈、统计与消息']] },
-  ADMIN: { title: '管理员工作台', items: [['P-05 / P-07', '社团、活动与名额审批'], ['P-08', '场地管理'], ['P-12', '积分纠错'], ['P-09 / P-10', '反馈管理与统计报表']] },
+  STUDENT: { title: '学生工作台', items: [['P-02 / P-03', '活动浏览与参与'], ['P-04', '个人中心与积分'], ['P-05', '社团展示'], ['P-09', '活动评价'], ['P-11', '站内消息']] },
+  LEADER: { title: '社团负责人工作台', items: [['P-05', '社团资料与年审'], ['P-06', '活动管理与报名签到'], ['P-08', '场地预约'], ['P-09 / P-10', '反馈与统计'], ['P-11', '站内消息']] },
+  ADMIN: { title: '管理员工作台', items: [['P-05', '社团注册与年审审批'], ['P-07', '活动与名额审批'], ['P-08', '场地管理'], ['P-12', '积分纠错'], ['P-09 / P-10', '反馈管理与统计报表'], ['P-11', '站内消息']] },
 }
 const section = computed(() => sections[auth.actor?.role])
 async function signOut() {
@@ -40,11 +40,16 @@ async function signOut() {
       <h1>{{ section.title }}</h1>
       <p>欢迎，{{ auth.actor.name }}。当前已完成角色入口，以下功能将在对应开发阶段启用。</p>
       <div class="tiles">
+        <el-card v-if="auth.actor.role!=='STUDENT'" shadow="never" class="tile"><el-tag type="info" size="small">P-02</el-tag><h3>公开活动浏览</h3><el-button type="primary" @click="router.push('/activity-list')">浏览活动</el-button></el-card>
         <el-card v-for="item in section.items" :key="item[0]" shadow="never" class="tile">
           <el-tag type="info" size="small">{{ item[0] }}</el-tag>
           <h3>{{ item[1] }}</h3>
           <el-button v-if="item[0].includes('P-05')" type="primary" @click="router.push('/clubs')">进入社团管理</el-button>
           <el-button v-else-if="item[0].includes('P-08')" type="primary" @click="router.push('/venues')">进入场地管理</el-button>
+          <el-button v-else-if="item[0].includes('P-02')" type="primary" @click="router.push('/activity-list')">浏览活动</el-button>
+          <el-button v-else-if="item[0].includes('P-06')" type="primary" @click="router.push('/manage-activities')">进入活动管理</el-button>
+          <el-button v-else-if="item[0].includes('P-07')" type="primary" @click="router.push('/activity-approvals')">进入活动审批</el-button>
+          <el-button v-else-if="item[0].includes('P-11')" type="primary" @click="router.push('/messages')">进入消息中心</el-button>
           <span v-else class="muted">待开发</span>
         </el-card>
       </div>

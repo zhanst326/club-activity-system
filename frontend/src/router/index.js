@@ -5,6 +5,8 @@ import LoginView from '@/views/LoginView.vue'
 import WorkbenchView from '@/views/WorkbenchView.vue'
 import ClubView from '@/views/ClubView.vue'
 import VenueView from '@/views/VenueView.vue'
+import ActivityView from '@/views/ActivityView.vue'
+import MessageView from '@/views/MessageView.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -16,6 +18,11 @@ const router = createRouter({
     { path: '/admin', name: 'admin', component: WorkbenchView, meta: { role: 'ADMIN' } },
     { path: '/clubs', name: 'clubs', component: ClubView, meta: { requiresAuth: true } },
     { path: '/venues', name: 'venues', component: VenueView, meta: { requiresAuth: true, roles: ['LEADER', 'ADMIN'] } },
+    { path: '/activity-list', name: 'activity-list', component: ActivityView, meta: { requiresAuth: true, activityMode: 'public' } },
+    { path: '/activity/:id', name: 'activity-detail', component: ActivityView, meta: { requiresAuth: true, activityMode: 'public' } },
+    { path: '/manage-activities', name: 'manage-activities', component: ActivityView, meta: { requiresAuth: true, roles: ['LEADER'], activityMode: 'mine' } },
+    { path: '/activity-approvals', name: 'activity-approvals', component: ActivityView, meta: { requiresAuth: true, roles: ['ADMIN'], activityMode: 'admin' } },
+    { path: '/messages', name: 'messages', component: MessageView, meta: { requiresAuth: true } },
     { path: '/:pathMatch(.*)*', redirect: '/login' },
   ],
 })
@@ -30,7 +37,7 @@ router.beforeEach(async (to) => {
       console.warn('无法恢复会话，请检查后端连接', error.message)
     }
   }
-  if (to.meta.requiresAuth && !auth.actor) return '/login'
+  if (to.meta.requiresAuth && !auth.actor) return to.name === 'activity-detail' && /^\d+$/.test(String(to.params.id)) ? { name: 'login', query: { next: to.path } } : '/login'
   if (to.meta.roles && !to.meta.roles.includes(auth.actor?.role)) return auth.actor ? homeForRole(auth.actor.role) : '/login'
   if (to.meta.role) {
     if (!auth.actor) return '/login'

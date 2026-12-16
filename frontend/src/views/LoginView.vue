@@ -1,12 +1,13 @@
 <script setup>
 import { reactive, ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { useAuthStore } from '@/stores/auth'
 import { homeForRole } from '@/router/roleRoutes'
 
 const auth = useAuthStore()
 const router = useRouter()
+const route = useRoute()
 const formRef = ref()
 const loading = ref(false)
 const form = reactive({ account: '', password: '' })
@@ -21,7 +22,8 @@ async function submit() {
     const actor = await auth.signIn(form.account.trim(), form.password)
     form.password = ''
     ElMessage.success('登录成功')
-    await router.replace(homeForRole(actor.role))
+    const next = route.query.next
+    await router.replace(typeof next === 'string' && /^\/activity\/\d+$/.test(next) ? next : homeForRole(actor.role))
   } catch (error) {
     form.password = ''
     ElMessage.error(error.message || '登录失败，请检查账号和密码')

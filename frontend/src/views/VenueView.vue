@@ -73,7 +73,7 @@ async function submit(){if(!selected.value||busy.value)return;busy.value=true;tr
         </el-tab-pane>
         <el-tab-pane v-if="!admin" label="我的预约" name="history">
           <el-button @click="refreshLeader">刷新记录</el-button><el-table :data="bookings" stripe><el-table-column prop="bookingId" label="预约编号"/><el-table-column prop="activityId" label="活动编号"/><el-table-column prop="venueId" label="场地编号"/><el-table-column prop="startAt" label="开始时间" min-width="160"/><el-table-column prop="endAt" label="结束时间" min-width="160"/><el-table-column label="状态"><template #default="{row}">{{ stateLabels[row.status]||row.status }}</template></el-table-column></el-table>
-          <p>仅显示最近100条本人社团的预约。正式活动提交与审批将在 S6 启用。</p>
+          <p>仅显示最近100条本人社团的预约。提交预约后前往活动管理页面提交审批。</p><el-button type="primary" @click="router.push('/manage-activities')">前往活动管理</el-button>
         </el-tab-pane>
       </el-tabs>
     </el-card>
