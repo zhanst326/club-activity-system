@@ -38,7 +38,7 @@ async function signOut() {
     <section class="content">
       <div class="caption">MOD-01 · 已认证会话</div>
       <h1>{{ section.title }}</h1>
-      <p>欢迎，{{ auth.actor.name }}。当前已完成角色入口，以下功能将在对应开发阶段启用。</p>
+      <p>欢迎，{{ auth.actor.name }}。请选择下方业务功能。</p>
       <div class="tiles">
         <el-card v-if="auth.actor.role!=='STUDENT'" shadow="never" class="tile"><el-tag type="info" size="small">P-02</el-tag><h3>公开活动浏览</h3><el-button type="primary" @click="router.push('/activity-list')">浏览活动</el-button></el-card>
         <el-card v-for="item in section.items" :key="item[0]" shadow="never" class="tile">
@@ -55,6 +55,7 @@ async function signOut() {
           <el-button v-else-if="item[0].includes('P-07')" type="primary" @click="router.push('/activity-approvals')">进入活动审批</el-button>
           <el-button v-else-if="item[0]==='P-09'" type="primary" @click="router.push('/reviews')">进入活动评价</el-button>
           <el-button v-else-if="item[0].includes('P-11')" type="primary" @click="router.push('/messages')">进入消息中心</el-button>
+          <el-button v-else-if="item[0]==='P-10'" type="primary" @click="router.push('/reports')">查看统计报表</el-button>
           <span v-else class="muted">待开发</span>
         </el-card>
       </div>

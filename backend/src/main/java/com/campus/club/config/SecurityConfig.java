@@ -99,6 +99,8 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/activities/{id}/reviews").hasRole("STUDENT")
                         .requestMatchers(HttpMethod.GET, "/api/activities/{id}/reviews").hasAnyRole("LEADER", "ADMIN")
                         .requestMatchers(HttpMethod.PATCH, "/api/reviews/{id}/visibility").hasRole("ADMIN")
+                        // MOD-08: report and export share the same authorization scope.
+                        .requestMatchers(HttpMethod.GET, "/api/reports", "/api/reports/options", "/api/reports/export").hasAnyRole("LEADER", "ADMIN")
                         // New business routes must be explicitly authorized.
                         .anyRequest().denyAll())
                 .logout(l -> l.logoutUrl("/api/session/logout")
