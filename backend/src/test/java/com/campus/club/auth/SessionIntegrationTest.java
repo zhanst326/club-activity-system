@@ -134,7 +134,12 @@ class SessionIntegrationTest {
                     .andExpect(status().isForbidden()).andExpect(jsonPath("$.code").value("E03"));
         }
         mvc.perform(get("/api/health/database").session(login("ADMIN001", "ADMIN")))
-                .andExpect(status().isOk()).andExpect(jsonPath("$.database").value("club_activity"));
+                .andExpect(status().isOk()).andExpect(jsonPath("$.database").value(
+                        System.getenv().getOrDefault(
+                                "S11_EXPECTED_DATABASE",
+                                "club_activity"
+                        )
+                ));
     }
 
     @Test
