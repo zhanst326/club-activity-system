@@ -57,6 +57,17 @@ public class SecurityConfig {
                         .accessDeniedHandler((req, res, ex) -> SecurityJson.write(res, 403, ErrorCode.E03)))
                 .authorizeHttpRequests(a -> a
                         .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
+                        // S12: public SPA shell/static assets only; API authorization unchanged.
+                        .requestMatchers(HttpMethod.GET, "/", "/index.html", "/favicon.ico", "/assets/**", "/login",
+                                "/activities", "/leader", "/admin", "/clubs", "/venues",
+                                "/activity-list", "/activity/{id}", "/manage-activities", "/activity-approvals", "/messages",
+                                "/participation/{id}", "/my-registrations", "/manage-participation/{id}", "/my-quotas", "/quota-approvals",
+                                "/my-credits", "/credit-corrections", "/reviews", "/reports").permitAll()
+                        .requestMatchers(HttpMethod.HEAD, "/", "/index.html", "/favicon.ico", "/assets/**", "/login",
+                                "/activities", "/leader", "/admin", "/clubs", "/venues",
+                                "/activity-list", "/activity/{id}", "/manage-activities", "/activity-approvals", "/messages",
+                                "/participation/{id}", "/my-registrations", "/manage-participation/{id}", "/my-quotas", "/quota-approvals",
+                                "/my-credits", "/credit-corrections", "/reviews", "/reports").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/session/csrf").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/session").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/session", "/api/health").authenticated()
