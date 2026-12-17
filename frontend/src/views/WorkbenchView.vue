@@ -8,7 +8,7 @@ const auth = useAuthStore()
 const router = useRouter()
 const loading = ref(false)
 const sections = {
-  STUDENT: { title: '学生工作台', items: [['P-02 / P-03', '活动浏览与参与'], ['P-04', '个人中心与报名记录'], ['P-05', '社团展示'], ['P-09', '活动评价'], ['P-11', '站内消息']] },
+  STUDENT: { title: '学生工作台', items: [['P-02 / P-03', '活动浏览与参与'], ['P-04', '个人中心与报名记录'], ['P-04-CREDIT', '第二课堂积分'], ['P-05', '社团展示'], ['P-09', '活动评价'], ['P-11', '站内消息']] },
   LEADER: { title: '社团负责人工作台', items: [['P-05', '社团资料与年审'], ['P-06', '活动管理与报名签到'], ['P-08', '场地预约'], ['P-09 / P-10', '反馈与统计'], ['P-11', '站内消息']] },
   ADMIN: { title: '管理员工作台', items: [['P-05', '社团注册与年审审批'], ['P-07', '活动审批'], ['P-07-QUOTA', '名额调整审批'], ['P-08', '场地管理'], ['P-12', '积分纠错'], ['P-09 / P-10', '反馈管理与统计报表'], ['P-11', '站内消息']] },
 }
@@ -49,6 +49,8 @@ async function signOut() {
           <el-button v-else-if="item[0].includes('P-02')" type="primary" @click="router.push('/activity-list')">浏览活动</el-button>
           <el-button v-else-if="item[0].includes('P-06')" type="primary" @click="router.push('/manage-activities')">进入活动管理</el-button>
           <el-button v-else-if="item[0]==='P-07-QUOTA'" type="primary" @click="router.push('/quota-approvals')">名额调整审批</el-button>
+          <el-button v-else-if="item[0]==='P-04-CREDIT'" type="primary" @click="router.push('/my-credits')">我的积分</el-button>
+          <el-button v-else-if="item[0]==='P-12'" type="primary" @click="router.push('/credit-corrections')">积分纠错</el-button>
           <el-button v-else-if="item[0].includes('P-04')" type="primary" @click="router.push('/my-registrations')">我的报名</el-button>
           <el-button v-else-if="item[0].includes('P-07')" type="primary" @click="router.push('/activity-approvals')">进入活动审批</el-button>
           <el-button v-else-if="item[0].includes('P-11')" type="primary" @click="router.push('/messages')">进入消息中心</el-button>

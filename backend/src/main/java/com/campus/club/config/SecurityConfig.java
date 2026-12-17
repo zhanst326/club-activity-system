@@ -89,6 +89,10 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/activities/{id}/quota-requests", "/api/activities/{id}/close").hasRole("LEADER")
                         .requestMatchers(HttpMethod.GET, "/api/quota-requests").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.POST, "/api/quota-requests/{id}/decision").hasRole("ADMIN")
+                        // MOD-06: student self-only credits and administrator corrections.
+                        .requestMatchers(HttpMethod.GET, "/api/me/credits", "/api/me/credits/semesters").hasRole("STUDENT")
+                        .requestMatchers(HttpMethod.GET, "/api/credits/anomalies").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/api/credits/corrections").hasRole("ADMIN")
                         // New business routes must be explicitly authorized.
                         .anyRequest().denyAll())
                 .logout(l -> l.logoutUrl("/api/session/logout")
