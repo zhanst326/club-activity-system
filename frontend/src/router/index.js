@@ -9,6 +9,7 @@ import ActivityView from '@/views/ActivityView.vue'
 import MessageView from '@/views/MessageView.vue'
 import ParticipationView from '@/views/ParticipationView.vue'
 import CreditView from '@/views/CreditView.vue'
+import ReviewView from '@/views/ReviewView.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -32,6 +33,7 @@ const router = createRouter({
     { path: '/quota-approvals', component: ParticipationView, meta: { requiresAuth: true, roles: ['ADMIN'], participationMode: 'admin' } },
     { path: '/my-credits', component: CreditView, meta: { requiresAuth: true, roles: ['STUDENT'], creditMode: 'student' } },
     { path: '/credit-corrections', component: CreditView, meta: { requiresAuth: true, roles: ['ADMIN'], creditMode: 'admin' } },
+    { path: '/reviews', component: ReviewView, meta: { requiresAuth: true, roles: ['STUDENT', 'LEADER', 'ADMIN'] } },
     { path: '/:pathMatch(.*)*', redirect: '/login' },
   ],
 })

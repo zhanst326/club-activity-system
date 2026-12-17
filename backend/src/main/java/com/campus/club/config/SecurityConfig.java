@@ -93,6 +93,12 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/me/credits", "/api/me/credits/semesters").hasRole("STUDENT")
                         .requestMatchers(HttpMethod.GET, "/api/credits/anomalies").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.POST, "/api/credits/corrections").hasRole("ADMIN")
+                        // MOD-07: voluntary feedback, scoped aggregate and moderation.
+                        .requestMatchers(HttpMethod.GET, "/api/review-activities").hasAnyRole("STUDENT", "LEADER", "ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/api/activities/{id}/reviews/mine").hasRole("STUDENT")
+                        .requestMatchers(HttpMethod.POST, "/api/activities/{id}/reviews").hasRole("STUDENT")
+                        .requestMatchers(HttpMethod.GET, "/api/activities/{id}/reviews").hasAnyRole("LEADER", "ADMIN")
+                        .requestMatchers(HttpMethod.PATCH, "/api/reviews/{id}/visibility").hasRole("ADMIN")
                         // New business routes must be explicitly authorized.
                         .anyRequest().denyAll())
                 .logout(l -> l.logoutUrl("/api/session/logout")
