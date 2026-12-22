@@ -205,6 +205,18 @@ public class GlobalExceptionHandler {
                 ? stackTrace[0].toString()
                 : "unknown";
 
+        Throwable cause = exception;
+        for (int depth = 0; cause != null && depth < 12; depth++) {
+            log.error("Diagnostic cause depth={}, type={}",
+                    depth, cause.getClass().getName());
+            if (cause instanceof java.sql.SQLException sqlException) {
+                log.error("Diagnostic SQL state={}, vendorCode={}",
+                        sqlException.getSQLState(), sqlException.getErrorCode());
+            }
+            if (cause.getCause() == cause) break;
+            cause = cause.getCause();
+        }
+
         log.error(
                 "Unhandled exception: type={}, location={}",
                 exception.getClass().getName(),
