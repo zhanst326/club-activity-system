@@ -25,4 +25,7 @@ WORKDIR /app
 
 COPY --from=backend-build /app/backend/target/*.jar app.jar
 
+COPY freedb-ca.pem /tmp/freedb-ca.pem
+RUN keytool -importcert -noprompt -trustcacerts -alias freedb-ca -file /tmp/freedb-ca.pem -cacerts -storepass changeit && rm /tmp/freedb-ca.pem
+
 CMD ["java", "-jar", "app.jar"]
